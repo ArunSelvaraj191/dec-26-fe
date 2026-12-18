@@ -7,11 +7,11 @@ import {
   InputAdornment,
   IconButton,
   FormControl,
-  InputLabel
+  InputLabel,
 } from "@mui/material";
 import { useNavigate } from "react-router-dom";
-import Visibility from '@mui/icons-material/Visibility';
-import VisibilityOff from '@mui/icons-material/VisibilityOff';
+import Visibility from "@mui/icons-material/Visibility";
+import VisibilityOff from "@mui/icons-material/VisibilityOff";
 
 const Register = () => {
   const navigate = useNavigate();
@@ -22,8 +22,8 @@ const Register = () => {
     cpassword: "",
   });
 
-  const [showPassword,setShowPassword] = useState(false)
-  const [showCPassword,setShowCPassword] = useState(false)
+  const [showPassword, setShowPassword] = useState(false);
+  const [showCPassword, setShowCPassword] = useState(false);
 
   const handleChange = (event) => {
     const { name, value } = event.target;
@@ -47,12 +47,21 @@ const Register = () => {
     console.log(userDetails);
   };
 
-  useEffect(() => {
-    console.log("Register Component mounting - Initial call");
-    return () => {
-      console.log("Register Component Unmounting - Final call");
-    };
-  }, []);
+  const handleReset = () => {
+    setUserDetails({
+      username: "",
+      email: "",
+      password: "",
+      cpassword: "",
+    });
+  };
+
+  // useEffect(() => {
+  //   console.log("Register Component mounting - Initial call");
+  //   return () => {
+  //     console.log("Register Component Unmounting - Final call");
+  //   };
+  // }, []);
   return (
     <>
       <h3>Register</h3>
@@ -63,6 +72,7 @@ const Register = () => {
           name="username"
           placeholder="Enter your Username"
           onChange={handleChange}
+          value={userDetails.username}
         />
       </Box>
       <Box sx={{ marginTop: 2 }}>
@@ -72,17 +82,20 @@ const Register = () => {
           name="email"
           placeholder="Enter your Email"
           onChange={handleChange}
+          value={userDetails.email}
         />
       </Box>
       <Box sx={{ marginTop: 2 }}>
-        <FormControl sx={{ m: 1, width: '25ch' }} variant="outlined">
+        <FormControl sx={{ m: 1, width: "25ch" }} variant="outlined">
           <InputLabel>Password</InputLabel>
           <OutlinedInput
-            type={showPassword ? 'text' : 'password'}
+            name="password"
+            onChange={handleChange}
+            type={showPassword ? "text" : "password"}
             endAdornment={
               <InputAdornment position="end">
                 <IconButton
-                  onClick={()=>setShowPassword(!showPassword)}
+                  onClick={() => setShowPassword(!showPassword)}
                   edge="end"
                 >
                   {showPassword ? <VisibilityOff /> : <Visibility />}
@@ -90,18 +103,21 @@ const Register = () => {
               </InputAdornment>
             }
             label="Password"
+            value={userDetails.password}
           />
         </FormControl>
       </Box>
       <Box sx={{ marginTop: 2 }}>
-        <FormControl sx={{ m: 1, width: '25ch' }} variant="outlined">
+        <FormControl sx={{ m: 1, width: "25ch" }} variant="outlined">
           <InputLabel>Confirm Password</InputLabel>
           <OutlinedInput
-            type={showCPassword ? 'text' : 'password'}
+            name="cpassword"
+            onChange={handleChange}
+            type={showCPassword ? "text" : "password"}
             endAdornment={
               <InputAdornment position="end">
                 <IconButton
-                  onClick={()=>setShowCPassword(!showCPassword)}
+                  onClick={() => setShowCPassword(!showCPassword)}
                   edge="end"
                 >
                   {showCPassword ? <VisibilityOff /> : <Visibility />}
@@ -109,6 +125,7 @@ const Register = () => {
               </InputAdornment>
             }
             label="Confirm Password"
+            value={userDetails.cpassword}
           />
         </FormControl>
       </Box>
@@ -118,6 +135,11 @@ const Register = () => {
         <Button variant="contained" onClick={handleRegister}>
           Register
         </Button>
+        <Button variant="contained" onClick={handleReset}>
+          Reset
+        </Button>
+      </Box>
+      <Box sx={{ marginTop: 2 }}>
         <Button variant="contained" onClick={() => navigate("/")}>
           Login
         </Button>
