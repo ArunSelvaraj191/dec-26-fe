@@ -12,8 +12,11 @@ import {
 import { useNavigate } from "react-router-dom";
 import Visibility from "@mui/icons-material/Visibility";
 import VisibilityOff from "@mui/icons-material/VisibilityOff";
+import axios from "axios";
 
 const Register = () => {
+  const BE_API = import.meta.env.VITE_BE_API;
+  console.log("BE_API =>", BE_API);
   const navigate = useNavigate();
   const [userDetails, setUserDetails] = useState({
     username: "",
@@ -21,6 +24,7 @@ const Register = () => {
     password: "",
     cpassword: "",
   });
+  const [loading, setLoading] = useState(false);
 
   const [showPassword, setShowPassword] = useState(false);
   const [showCPassword, setShowCPassword] = useState(false);
@@ -45,6 +49,27 @@ const Register = () => {
       return alert("Passwords doesn't match!");
     }
     console.log(userDetails);
+    setLoading(true);
+    const payload = {
+      username: userDetails.username,
+      email: userDetails.email,
+      password: userDetails.password,
+    };
+    axios
+      .post(`${BE_API}/register`, payload)
+      .then((response) => {
+        console.log("Response =>", response);
+        if (response.status == 200) {
+          setLoading(false);
+          handleReset();
+          return alert(response.data.message);
+        }
+      })
+      .catch((error) => {
+        setLoading(false);
+        console.log(error.response);
+        return alert(error.response.data.message);
+      });
   };
 
   const handleReset = () => {
@@ -58,6 +83,9 @@ const Register = () => {
 
   // useEffect(() => {
   //   console.log("Register Component mounting - Initial call");
+  //   axios.get(`${BE_API}`).then((response) => {
+  //     console.log("Response =>", response);
+  //   });
   //   return () => {
   //     console.log("Register Component Unmounting - Final call");
   //   };
@@ -132,16 +160,16 @@ const Register = () => {
       <Box
         sx={{ marginTop: 2, display: "flex", justifyContent: "center", gap: 6 }}
       >
-        <Button variant="contained" onClick={handleRegister}>
-          Register
-        </Button>
         <Button variant="contained" onClick={handleReset}>
           Reset
         </Button>
+        <Button variant="contained" onClick={handleRegister} disabled={loading}>
+          Register
+        </Button>
       </Box>
       <Box sx={{ marginTop: 2 }}>
-        <Button variant="contained" onClick={() => navigate("/")}>
-          Login
+        <Button variant="outlined" onClick={() => navigate("/")}>
+          If you hava account Already? Login
         </Button>
       </Box>
     </>
