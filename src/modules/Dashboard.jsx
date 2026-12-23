@@ -9,7 +9,13 @@ import {
   Stack,
   Typography,
   Divider,
+  IconButton,
+  CardActions,
+  TextField,
 } from "@mui/material";
+import EditIcon from "@mui/icons-material/Edit";
+import DeleteIcon from "@mui/icons-material/Delete";
+import SaveAltIcon from "@mui/icons-material/SaveAlt";
 
 import {
   Add as AddIcon,
@@ -19,6 +25,10 @@ import {
   ArrowUpward as ArrowUpIcon,
   MoreHoriz as MoreIcon,
 } from "@mui/icons-material";
+import { useEffect } from "react";
+import axios from "axios";
+import { useState } from "react";
+import { useNavigate } from "react-router-dom";
 
 const stats = [
   {
@@ -87,389 +97,152 @@ const cardStyle = {
 };
 
 const Dashboard = () => {
+  const BE_API = import.meta.env.VITE_BE_API;
+  const navigate = useNavigate();
+  const [users, setUsers] = useState([]);
+  const [userEditId, setUserEditId] = useState(null);
+  const [userName, setUserName] = useState("");
+
+  const handleEdit = (id, name) => {
+    setUserEditId(id);
+    setUserName(name);
+  };
+
+  const handleDelete = async (id) => {
+    console.log("::::", id);
+    await axios
+      .delete(`${BE_API}/users/${id}`)
+      .then((response) => {
+        console.log("response ::::", response);
+        if (response.status == 200) {
+          fetchUsers();
+          return alert(response.data.message);
+        }
+      })
+      .catch((error) => {
+        return alert(error.response.data.message);
+      });
+  };
+
+  const handleChange = (event) => {
+    const { value } = event.target;
+    setUserName(value);
+  };
+
+  const handleUpdate = async () => {
+    const payload = {
+      _id: userEditId,
+      username: userName,
+    };
+    await axios
+      .put(`${BE_API}/users`, payload)
+      .then((response) => {
+        console.log("response ::::", response);
+        if (response.status == 200) {
+          setUserEditId(null);
+          setUserName("");
+          fetchUsers();
+          return alert(response.data.message);
+        }
+      })
+      .catch((error) => {
+        return alert(error.response.data.message);
+      });
+  };
+
+  const fetchUsers = async () => {
+    await axios
+      .get(`${BE_API}/users`)
+      .then((response) => {
+        if (response.status == 200) {
+          setUsers(response.data.users);
+        }
+      })
+      .catch((error) => {
+        return alert(error.response.data.message);
+      });
+  };
+  useEffect(() => {
+    fetchUsers();
+  }, []);
   return (
-    <Box
-      component="main"
-      sx={{
-        minHeight: "100vh",
-        width: "100%",
-        bgcolor: "#f7f8fc",
-        p: { xs: 2, sm: 3, md: 4 },
-        boxSizing: "border-box",
-        color: "#172033",
-        overflowX: "hidden",
-      }}
-    >
-      {/* Header */}
-      <Stack
-        direction={{ xs: "column", sm: "row" }}
-        justifyContent="space-between"
-        alignItems={{ xs: "flex-start", sm: "center" }}
-        spacing={2}
-        mb={3.5}
-      >
-        <Box>
-          <Stack direction="row" alignItems="center" spacing={1}>
-            <Typography
-              fontSize={13}
-              fontWeight={600}
-              color="#8b92a5"
-              letterSpacing={0.5}
-            >
-              OVERVIEW
-            </Typography>
-
-            <Chip
-              label="Dashboard"
-              size="small"
-              sx={{
-                height: 22,
-                bgcolor: "#eef0ff",
-                color: "#6366f1",
-                fontSize: 10,
-                fontWeight: 700,
-              }}
-            />
-          </Stack>
-
-          <Typography
-            component="h1"
-            fontSize={{ xs: 23, sm: 28 }}
-            fontWeight={750}
-            letterSpacing="-0.8px"
-            mt={0.5}
-          >
-            Good morning, Alex 👋
-          </Typography>
-
-          <Typography fontSize={13} color="#969db0" mt={0.5}>
-            Here's what's happening with your business today.
-          </Typography>
-        </Box>
-
-        <Button
-          variant="contained"
-          startIcon={<AddIcon />}
-          sx={{
-            bgcolor: "#6366f1",
-            borderRadius: "12px",
-            px: 2.5,
-            py: 1.3,
-            textTransform: "none",
-            fontWeight: 700,
-            fontSize: 13,
-            boxShadow: "0 5px 14px rgba(99, 102, 241, 0.22)",
-            "&:hover": {
-              bgcolor: "#5558df",
-              boxShadow: "0 7px 18px rgba(99, 102, 241, 0.3)",
-            },
-          }}
-        >
-          New report
-        </Button>
-      </Stack>
-
-      {/* Statistics */}
+    <>
       <Box
         sx={{
           display: "grid",
           gridTemplateColumns: {
             xs: "1fr",
-            sm: "repeat(2, minmax(0, 1fr))",
-            md: "repeat(3, minmax(0, 1fr))",
+            sm: "repeat(2, 1fr)",
+            md: "repeat(3, 1fr)",
           },
           gap: 2,
-          mb: 2.5,
         }}
       >
-        {stats.map((item) => {
-          const Icon = item.icon;
-
+        <Box sx={{ gridColumn: "1 / -1" }}>
+          <Typography variant="h5" component="h1" fontWeight={700}>
+            Users List
+          </Typography>
+        </Box>
+        {users?.map((user) => {
           return (
-            <Card key={item.label} sx={cardStyle}>
-              <CardContent sx={{ p: 2.5, "&:last-child": { pb: 2.5 } }}>
-                <Stack
-                  direction="row"
-                  justifyContent="space-between"
-                  alignItems="center"
-                >
-                  <Typography fontSize={13} fontWeight={600} color="#8b92a5">
-                    {item.label}
+            <Card
+              key={user._id || user.email}
+              sx={{
+                ...cardStyle,
+                display: "flex",
+                flexDirection: "column",
+                minHeight: 150,
+              }}
+            >
+              <CardContent sx={{ flexGrow: 1, p: 3, pb: 2 }}>
+                {user._id == userEditId ? (
+                  <TextField value={userName} onChange={handleChange} />
+                ) : (
+                  <Typography variant="h6" fontWeight={700} noWrap>
+                    {user.username || "Username not available"}
                   </Typography>
-
-                  <Box
-                    sx={{
-                      width: 42,
-                      height: 42,
-                      borderRadius: "13px",
-                      bgcolor: item.bg,
-                      color: item.color,
-                      display: "grid",
-                      placeItems: "center",
-                    }}
-                  >
-                    <Icon fontSize="small" />
-                  </Box>
-                </Stack>
-
+                )}
                 <Typography
-                  fontSize={{ xs: 24, sm: 27 }}
-                  fontWeight={750}
-                  letterSpacing="-0.8px"
-                  mt={1.5}
+                  variant="body2"
+                  color="text.secondary"
+                  sx={{ mt: 0.75, wordBreak: "break-word" }}
                 >
-                  {item.value}
+                  {user.email}
                 </Typography>
-
-                <Stack
-                  direction="row"
-                  alignItems="center"
-                  spacing={0.75}
-                  mt={1}
-                >
-                  <Chip
-                    icon={<ArrowUpIcon sx={{ fontSize: "13px !important" }} />}
-                    label={item.change}
-                    size="small"
-                    sx={{
-                      height: 23,
-                      bgcolor: "#e8faf3",
-                      color: "#10a675",
-                      fontWeight: 700,
-                      fontSize: 11,
-                      "& .MuiChip-icon": {
-                        color: "#10a675",
-                      },
-                    }}
-                  />
-
-                  <Typography fontSize={11} color="#a0a6b5">
-                    {item.subtitle}
-                  </Typography>
-                </Stack>
               </CardContent>
+              <Divider />
+              <CardActions sx={{ justifyContent: "flex-end", px: 2, py: 1 }}>
+                {user._id == userEditId ? (
+                  <IconButton aria-label="Save user" size="small">
+                    <SaveAltIcon color="primary" onClick={handleUpdate} />
+                  </IconButton>
+                ) : (
+                  <IconButton
+                    aria-label="Edit user"
+                    size="small"
+                    onClick={() => handleEdit(user._id, user.username)}
+                  >
+                    <EditIcon color="primary" />
+                  </IconButton>
+                )}
+                <IconButton
+                  aria-label="Delete user"
+                  size="small"
+                  onClick={() => handleDelete(user._id)}
+                >
+                  <DeleteIcon color="error" />
+                </IconButton>
+              </CardActions>
             </Card>
           );
         })}
       </Box>
-
-      {/* Main Content */}
-      <Box
-        sx={{
-          display: "grid",
-          gridTemplateColumns: {
-            xs: "1fr",
-            md: "minmax(0, 1.9fr) minmax(280px, 1fr)",
-          },
-          gap: 2.5,
-          alignItems: "stretch",
-        }}
-      >
-        {/* Revenue Chart */}
-        <Card sx={cardStyle}>
-          <CardContent sx={{ p: { xs: 2, sm: 3 }, "&:last-child": { pb: 3 } }}>
-            <Stack
-              direction={{ xs: "column", sm: "row" }}
-              justifyContent="space-between"
-              alignItems={{ xs: "flex-start", sm: "center" }}
-              spacing={2}
-              mb={3}
-            >
-              <Box>
-                <Typography fontSize={17} fontWeight={750}>
-                  Revenue Overview
-                </Typography>
-
-                <Typography fontSize={12} color="#9aa0b1" mt={0.5}>
-                  Monthly revenue performance
-                </Typography>
-              </Box>
-
-              <Select
-                defaultValue="This year"
-                size="small"
-                sx={{
-                  height: 36,
-                  minWidth: 115,
-                  borderRadius: "10px",
-                  fontSize: 12,
-                  color: "#697187",
-                  bgcolor: "#fafbfe",
-                  "& fieldset": {
-                    borderColor: "#edf0f5",
-                  },
-                }}
-              >
-                <MenuItem value="This year">This year</MenuItem>
-                <MenuItem value="Last year">Last year</MenuItem>
-              </Select>
-            </Stack>
-
-            {/* Chart */}
-            <Box
-              sx={{
-                position: "relative",
-                height: 230,
-                display: "flex",
-                alignItems: "flex-end",
-                justifyContent: "space-between",
-                gap: { xs: 0.75, sm: 1.5 },
-                px: 0.5,
-                backgroundImage:
-                  "repeating-linear-gradient(to bottom, transparent 0px, transparent 56px, #f1f2f7 57px)",
-                borderBottom: "1px solid #edf0f5",
-              }}
-            >
-              {chart.map((height, index) => (
-                <Box
-                  key={index}
-                  sx={{
-                    flex: 1,
-                    minWidth: 0,
-                    height: `${height}%`,
-                    borderRadius: "8px 8px 2px 2px",
-                    bgcolor: index === chart.length - 1 ? "#6366f1" : "#e6e8fb",
-                    transition: "all 0.3s ease",
-                    cursor: "pointer",
-                    "&:hover": {
-                      bgcolor: "#818cf8",
-                      transform: "scaleY(1.03)",
-                      transformOrigin: "bottom",
-                    },
-                  }}
-                />
-              ))}
-            </Box>
-
-            {/* Month Labels */}
-            <Stack direction="row" justifyContent="space-between" pt={1.5}>
-              {[
-                "Jan",
-                "Feb",
-                "Mar",
-                "Apr",
-                "May",
-                "Jun",
-                "Jul",
-                "Aug",
-                "Sep",
-                "Oct",
-                "Nov",
-                "Dec",
-              ].map((month) => (
-                <Typography
-                  key={month}
-                  fontSize={{ xs: 9, sm: 11 }}
-                  color="#a0a6b5"
-                  textAlign="center"
-                  sx={{ flex: 1 }}
-                >
-                  {month}
-                </Typography>
-              ))}
-            </Stack>
-          </CardContent>
-        </Card>
-
-        {/* Recent Activity */}
-        <Card sx={cardStyle}>
-          <CardContent sx={{ p: 3, "&:last-child": { pb: 3 } }}>
-            <Stack
-              direction="row"
-              justifyContent="space-between"
-              alignItems="center"
-              mb={2.5}
-            >
-              <Box>
-                <Typography fontSize={17} fontWeight={750}>
-                  Recent Activity
-                </Typography>
-
-                <Typography fontSize={12} color="#9aa0b1" mt={0.5}>
-                  Latest updates
-                </Typography>
-              </Box>
-
-              <Box
-                sx={{
-                  width: 32,
-                  height: 32,
-                  display: "grid",
-                  placeItems: "center",
-                  borderRadius: "9px",
-                  bgcolor: "#f7f8fc",
-                  color: "#8b92a5",
-                  cursor: "pointer",
-                }}
-              >
-                <MoreIcon fontSize="small" />
-              </Box>
-            </Stack>
-
-            {activities.map((activity, index) => (
-              <Box key={activity.title}>
-                <Stack
-                  direction="row"
-                  alignItems="center"
-                  spacing={1.5}
-                  py={1.75}
-                >
-                  <Box
-                    sx={{
-                      width: 38,
-                      height: 38,
-                      minWidth: 38,
-                      borderRadius: "12px",
-                      bgcolor: activity.bg,
-                      color: activity.color,
-                      display: "grid",
-                      placeItems: "center",
-                      fontSize: 14,
-                      fontWeight: 800,
-                    }}
-                  >
-                    {String(index + 1).padStart(2, "0")}
-                  </Box>
-
-                  <Box flex={1} minWidth={0}>
-                    <Typography fontSize={13} fontWeight={650}>
-                      {activity.title}
-                    </Typography>
-
-                    <Typography fontSize={11} color="#a0a6b5" mt={0.5}>
-                      {activity.time}
-                    </Typography>
-                  </Box>
-                </Stack>
-
-                {index !== activities.length - 1 && (
-                  <Divider sx={{ borderColor: "#f0f1f5" }} />
-                )}
-              </Box>
-            ))}
-
-            <Button
-              fullWidth
-              sx={{
-                mt: 2,
-                py: 1,
-                borderRadius: "10px",
-                bgcolor: "#f5f6ff",
-                color: "#6366f1",
-                fontWeight: 700,
-                fontSize: 12,
-                textTransform: "none",
-                "&:hover": {
-                  bgcolor: "#eef0ff",
-                },
-              }}
-            >
-              View all activity
-            </Button>
-          </CardContent>
-        </Card>
+      <Box sx={{ marginTop: 2 }}>
+        <Button variant="contained" onClick={() => navigate("/")}>
+          Logout
+        </Button>
       </Box>
-    </Box>
+    </>
   );
 };
 

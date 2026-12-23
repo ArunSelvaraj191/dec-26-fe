@@ -16,7 +16,6 @@ import axios from "axios";
 
 const Login = () => {
   const BE_API = import.meta.env.VITE_BE_API;
-  console.log("BE_API =>", BE_API);
   const navigate = useNavigate();
   const [userDetails, setUserDetails] = useState({
     email: "",
@@ -53,7 +52,6 @@ const Login = () => {
       })
       .catch((error) => {
         setLoading(false);
-        console.log(error.response);
         return alert(error.response.data.message);
       });
   };
